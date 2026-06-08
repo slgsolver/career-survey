@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职业和生活方式问卷</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <div class="container">
+        <header>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="header-content">
+                <div class="logo-area" onclick="handleLogoClick(event)">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Prudential_logo.svg/2560px-Prudential_logo.svg.png" alt="Logo" class="logo">
+                </div>
+                <span class="step-indicator">第 <span id="currentStepText">1</span> / 8 步</span>
+            </div>
+        </header>
+
+        <main id="formStepper">
+            <!-- Step 0: Intro -->
+            <section class="step active" id="step0">
+                <div class="glass-card intro-card">
+                    <h1>职业和生活方式问卷</h1>
+                    <p class="quote">根据哈佛大学对其他大学毕业生长时间的追踪得知，当一个人很清楚的了解自己的期望，有80%的机会他会达到他想要的东西。</p>
+                    <p class="sub-quote">相反的若他不清楚自己的期望，那他将会有80%的机会得不到他所想要的。</p>
+                    <div class="intro-action">
+                        <p>为了让你有更好的机会达到你的期许并能提供更好的生活给家人，你是否愿意花4分钟的时间来回答7个简单的问题？</p>
+                        <div class="flex-row gap-m">
+                            <button class="btn-primary" onclick="nextStep()">开始回答 <i data-lucide="chevron-right"></i></button>
+                            <button class="btn-icon" onclick="toggleQR()"><i data-lucide="qr-code"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QR Modal -->
+            <div id="qrModal" class="modal" onclick="toggleQR()">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <h3>扫码分享问卷</h3>
+                    <div id="qrCodeContainer">
+                        <img id="qrImage" src="" alt="QR Code">
+                    </div>
+                    <p>让准客户扫描此码即可开始填写</p>
+                    <button class="btn-secondary mt-m" onclick="toggleQR()">关闭</button>
+                </div>
+            </div>
+
+            <!-- Step 1: Basic Info -->
+            <section class="step" id="step1">
+                <div class="glass-card">
+                    <h2>请完善基本资料</h2>
+                    <div class="input-group">
+                        <label for="name">我的名字是</label>
+                        <input type="text" id="name" placeholder="请输入您的姓名">
+                    </div>
+                    <div class="input-group">
+                        <label>性别</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="gender" value="male">
+                                <div class="radio-content">
+                                    <i data-lucide="user"></i>
+                                    <span>男</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="gender" value="female">
+                                <div class="radio-content">
+                                    <i data-lucide="user-round"></i>
+                                    <span>女</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">下一步 <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Q1 Rating Table -->
+            <section class="step" id="step2">
+                <div class="glass-card">
+                    <h3>1. 根据1到5的评分，评你目前的工作评分</h3>
+                    <p class="desc">1 = 极度不满意；5 = 非常满意</p>
+                    <div class="rating-list" id="ratingList">
+                        <!-- Items will be injected by JS -->
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">下一步 <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Q2 Top 3 Selection -->
+            <section class="step" id="step3">
+                <div class="glass-card">
+                    <h3>2. 若你重新开始一份新的工作，哪三个元素是最关键的？</h3>
+                    <p class="desc">请选择其中 3 项</p>
+                    <div class="multi-select-grid" id="topThreeSelection">
+                        <!-- Items will be injected by JS -->
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">下一步 <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Q3 Current Job Assessment -->
+            <section class="step" id="step4">
+                <div class="glass-card">
+                    <h3>3. 你目前的工作能否提供以上三个元素？</h3>
+                    <div class="radio-group-vertical">
+                        <label class="radio-option">
+                            <input type="radio" name="q3_can_provide" value="yes">
+                            <span class="custom-radio"></span>
+                            <span class="label-text">可以</span>
+                        </label>
+                        <div class="sub-input" id="q3_time_input" style="display:none;">
+                            <label>如果可以，需要多久时间？</label>
+                            <input type="text" id="q3_time" placeholder="例如：2年">
+                        </div>
+                        <label class="radio-option">
+                            <input type="radio" name="q3_can_provide" value="no">
+                            <span class="custom-radio"></span>
+                            <span class="label-text">不可以</span>
+                        </label>
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">下一步 <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 5: Q4 Ideal Lifestyle -->
+            <section class="step" id="step5">
+                <div class="glass-card">
+                    <h3>4. 如果你可以自由选择，你希望拥有怎样的生活？</h3>
+                    
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="home"></i> 住房方案</div>
+                        <select id="lifestyle_house">
+                            <option value="rent">租房</option>
+                            <option value="buy_small">自购 (<1000 sq.ft)</option>
+                            <option value="buy_large">自购 (1000-3000 sq.ft)</option>
+                            <option value="bungalow">独立式洋房</option>
+                        </select>
+                    </div>
+
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="car"></i> 汽车座驾</div>
+                        <select id="lifestyle_car">
+                            <option value="local">国产汽车</option>
+                            <option value="foreign">外国汽车</option>
+                            <option value="luxury">豪华轿车</option>
+                        </select>
+                        <input type="text" id="dream_car" placeholder="你的梦想汽车？" class="mt-s">
+                    </div>
+
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="plane"></i> 旅行频率</div>
+                        <select id="lifestyle_travel">
+                            <option value="domestic">国内旅行</option>
+                            <option value="intl">国外旅行</option>
+                            <option value="2-3y">两/三年一次</option>
+                            <option value="1y">每年一次</option>
+                            <option value="multi">一年多次</option>
+                        </select>
+                    </div>
+
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="wallet"></i> 退休金/时间</div>
+                        <select id="lifestyle_retire">
+                            <option value="anytime">随时</option>
+                            <option value="55">55岁</option>
+                            <option value="never">退而不休</option>
+                        </select>
+                    </div>
+
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="graduation-cap"></i> 教育选择</div>
+                        <select id="lifestyle_edu">
+                            <option value="domestic">国内大学</option>
+                            <option value="intl">国外大学</option>
+                        </select>
+                    </div>
+
+                    <div class="lifestyle-category">
+                        <div class="cat-header"><i data-lucide="clock"></i> 相处时间</div>
+                        <select id="lifestyle_time">
+                            <option value="limited">有限时间</option>
+                            <option value="abundant">充裕时间</option>
+                        </select>
+                    </div>
+
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">下一步 <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 6: Q5 & Q6 Income & Feasibility -->
+            <section class="step" id="step6">
+                <div class="glass-card">
+                    <h3>5. 根据你的预算，要过理想生活，年收入大约需要多少？</h3>
+                    <input type="text" id="annual_income_needed" placeholder="输入金额">
+
+                    <h3 class="mt-l">6. 若你继续目前的工作，能否过上理想中的生活？</h3>
+                    <div class="radio-group-vertical">
+                        <label class="radio-option">
+                            <input type="radio" name="q6_can_achieve" value="yes">
+                            <span class="custom-radio"></span>
+                            <span class="label-text">是</span>
+                        </label>
+                        <div class="sub-input" id="q6_time_input" style="display:none;">
+                            <label>若是，大约要工作多久？</label>
+                            <input type="text" id="q6_time" placeholder="例如：10年">
+                        </div>
+                        <label class="radio-option">
+                            <input type="radio" name="q6_can_achieve" value="no">
+                            <span class="custom-radio"></span>
+                            <span class="label-text">否</span>
+                        </label>
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="generateSummary()">生成理想生活计划 <i data-lucide="sparkles"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 6.5: Personalized Summary -->
+            <section class="step" id="stepSummaryReview">
+                <div class="glass-card">
+                    <div class="summary-header">
+                        <i data-lucide="sparkles" class="text-primary"></i>
+                        <h2>您的理想生活蓝图</h2>
+                    </div>
+                    <div id="summaryContent" class="summary-body">
+                        <!-- Content injected by JS -->
+                    </div>
+                    <p class="summary-footer">“在这个世界上，没有由于目标太高而达不到的，只有由于没有目标而达不到的。”</p>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="nextStep()">了解实现方案 <i data-lucide="arrow-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 7: Q7 Final Call to Action -->
+            <section class="step" id="step7">
+                <div class="glass-card">
+                    <h3>7. 如果有一个机会，只要你跟随一套成功的系统并认真的努力三、五年即可有机会获得理想中的生活，你是否愿意投入1-2个小时来了解一个机会？</h3>
+                    <div class="radio-group-full">
+                        <label class="cta-option">
+                            <input type="radio" name="q7_wish" value="willing">
+                            <div class="cta-content">愿意</div>
+                        </label>
+                        <label class="cta-option">
+                            <input type="radio" name="q7_wish" value="consider">
+                            <div class="cta-content">会考虑</div>
+                        </label>
+                        <label class="cta-option">
+                            <input type="radio" name="q7_wish" value="next_time">
+                            <div class="cta-content">下一次</div>
+                        </label>
+                    </div>
+                    <div class="nav-btns">
+                        <button class="btn-secondary" onclick="prevStep()"><i data-lucide="chevron-left"></i> 上一步</button>
+                        <button class="btn-primary" onclick="submitForm()">提交问卷 <i data-lucide="check"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Success Screen -->
+            <section class="step" id="stepSuccess">
+                <div class="glass-card">
+                    <div class="success-header text-center">
+                        <div class="success-icon">
+                            <i data-lucide="check-circle"></i>
+                        </div>
+                        <h2>问卷提交成功！</h2>
+                        <p>您的理想生活蓝图已生成，您可以点击下方按钮下载完整报告。</p>
+                    </div>
+
+                    <div id="reportSummary" class="report-summary-view mt-l">
+                        <!-- Summary report for preview -->
+                    </div>
+
+                    <div class="nav-btns flex-column gap-m mt-l">
+                        <button class="btn-primary w-full" onclick="generatePDFReport()">
+                            <i data-lucide="download"></i> 下载 PDF 报告
+                        </button>
+                        <button class="btn-secondary w-full" onclick="location.reload()">
+                            重新填写
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
